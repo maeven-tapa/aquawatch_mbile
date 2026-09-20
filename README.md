@@ -1,0 +1,176 @@
+<div align="center">
+  <img src="assets/aquawatch-logo.png" alt="AquaWatch logo with an orange fish-shaped eye and white lettering" width="760">
+  <h1>AquaWatch Mobile</h1>
+  <p><strong>A coastal monitoring companion for Android.</strong></p>
+  <p>Keep your monitoring area, weather, and vessel device information in one place.</p>
+  <p>Coastal mapping · Weather forecasts · Device registration · Responder profiles</p>
+  <p>
+    <img alt="Android 7.0 and above" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&amp;logoColor=white">
+    <img alt="Kotlin 2.1.0" src="https://img.shields.io/badge/Kotlin-2.1.0-7F52FF?logo=kotlin&amp;logoColor=white">
+    <img alt="Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?logo=jetpackcompose&amp;logoColor=white">
+    <img alt="Development prototype" src="https://img.shields.io/badge/Status-Development_Prototype-FF6B00">
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-blue"></a>
+  </p>
+  <p><a href="#overview">Overview</a> · <a href="#features">Features</a> · <a href="#quick-start">Quick start</a> · <a href="#configuration">Configuration</a> · <a href="#development-status">Development status</a></p>
+</div>
+
+## Overview
+
+AquaWatch Mobile is a native Android application for coastal monitoring workflows. It brings together a configurable monitoring area, location-based weather, a map, vessel tracker registration, and responder account screens in a Kotlin and Jetpack Compose interface.
+
+The project is a **development prototype**. Weather requests and Google Maps are integrated, while live tracker telemetry, incoming distress alerts, and server-backed accounts still need integration. See [Development status](#development-status) for the current boundaries.
+
+## Features
+
+| Area | What you can do |
+| --- | --- |
+| Monitoring area | Name a coastal area, choose its position by map pin, address search, or phone GPS, and add a photo. |
+| Weather dashboard | View current conditions, temperature, wind, humidity, visibility, and a five-day forecast from OpenWeather. |
+| Coastal map | Explore the monitoring area with Google Maps and device-location controls. |
+| Device registration | Manually enter tracker identity, SIM details, owner, operator, vessel, emergency contact, and a device photo. |
+| Device details | Review and edit registered information; preview a sample location-history route. |
+| Alert interface | Explore the alerts screen and manually open the distress alarm with **Play Alert**. |
+| Responder profile | Create a local account and edit profile, station, contact, and password details. |
+| Appearance and language | Switch between light and dark themes and select English, Filipino, or Cebuano. Translation coverage varies by screen. |
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Language | Kotlin 2.1.0 |
+| Interface | Jetpack Compose, Material 3, Compose Navigation |
+| Maps and location | Google Maps SDK, Maps Compose, Google Play services location |
+| Weather | OpenWeather current weather and forecast APIs over HTTPS |
+| Local preferences | Android SharedPreferences for account, session, language, and monitoring area |
+| Database foundation | Room 2.6.1, DAOs, entities, and a repository layer |
+| Camera | CameraX preview for the device registration interface |
+| Build | Gradle wrapper 9.3.1, Android Gradle Plugin 8.7.3, KSP |
+| Android target | Minimum SDK 24; compile and target SDK 35 |
+
+## Quick start
+
+You will need **Android Studio**, **Android SDK 35**, and an Android phone or emulator running **Android 7.0 / API 24 or later**. Use an emulator image with Google APIs or Google Play for the map and location features. The checked-in Gradle daemon configuration requests **JDK 21**; the app's Java/Kotlin bytecode target is **11**.
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/maeven-tapa/aquawatch_mbile.git
+cd aquawatch_mbile
+```
+
+### 2. Open the Android project
+
+In Android Studio, open the **`AquaWatch/` directory** inside the repository. Allow Gradle to sync and install the requested Android SDK components.
+
+### 3. Configure maps and weather
+
+Add your API keys to `AquaWatch/local.properties` using the [configuration](#configuration) below. Keep the `sdk.dir` entry created by Android Studio.
+
+### 4. Run the app
+
+Select the **app** run configuration, choose a device or emulator, and press **Run**.
+
+To build a debug APK from Windows PowerShell, run these commands from the repository root:
+
+```powershell
+cd AquaWatch
+.\gradlew.bat assembleDebug
+```
+
+On macOS or Linux:
+
+```sh
+cd AquaWatch
+sh gradlew assembleDebug
+```
+
+The debug APK is generated at `AquaWatch/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Configuration
+
+The app module reads both keys from **`AquaWatch/local.properties`** at build time:
+
+```properties
+# Keep the sdk.dir entry generated by Android Studio.
+openweather.api.key=YOUR_OPENWEATHER_API_KEY
+google.maps.api.key=YOUR_GOOGLE_MAPS_API_KEY
+```
+
+| Setting | Used for |
+| --- | --- |
+| `openweather.api.key` | Current weather and forecast requests for the saved monitoring-area coordinates. |
+| `google.maps.api.key` | Google Maps in the monitoring-area, map, and device-detail screens. |
+
+Use keys with access to the corresponding services. Sync and rebuild after changing them. `local.properties` is ignored by Git; keep your actual credentials there rather than in committed files.
+
+The app requests **location permission** for phone GPS and **camera permission** for the registration camera preview. Internet access is required for maps and weather. Without the relevant API keys, those features will not provide their intended data.
+
+## First run
+
+1. Create a local responder account from the welcome screen.
+2. Set the monitoring-area name and location, then save it.
+3. Open the dashboard to load weather for the selected area.
+4. Go to **Devices**, add a device, and choose **Type Manual** to enter its details.
+5. Explore the map and profile, or adjust the theme and language in **Settings**.
+
+## Development status
+
+The repository contains the mobile interface and foundations for a broader monitoring system. Some screens currently use temporary or example data:
+
+| Component | Current implementation |
+| --- | --- |
+| Accounts | Local profile and password-checking logic stored on the phone; no remote authentication service. |
+| Device list | Held in Compose memory for the current navigation session. Added devices are not yet saved through Room and can be lost when the app restarts or the navigation state is recreated. |
+| Tracker history | Generated sample coordinates and timestamps, not positions received from hardware. |
+| QR entry | Camera preview and image selection are present; automatic QR decoding is not implemented. Use manual entry. |
+| Alerts | An empty alert list and a manually triggered alarm screen; no live distress-event feed is connected. |
+| Reports | A report screen exists in the source but is not connected to the main navigation. |
+| Room storage | Device, alert, report, and profile entities and repository methods exist; the main device workflow is not wired to this persistence layer. |
+| Hardware and backend | No tracker transport or shared backend synchronization is connected in this app. |
+
+## Project structure
+
+```text
+aquawatch_mbile/
+├── assets/
+│   └── aquawatch-logo.png       # Repository branding
+├── AquaWatch/                  # Open this folder in Android Studio
+│   ├── app/
+│   │   ├── src/main/
+│   │   │   ├── java/com/example/aquawatch/
+│   │   │   │   ├── MainActivity.kt
+│   │   │   │   ├── data/       # Preferences, Room, repository, weather client
+│   │   │   │   └── ui/         # Screens, navigation, translations, theme
+│   │   │   ├── res/            # Artwork, icons, and Android resources
+│   │   │   └── AndroidManifest.xml
+│   │   ├── src/test/           # Local unit test scaffold
+│   │   ├── src/androidTest/    # Instrumented test scaffold
+│   │   └── build.gradle.kts
+│   ├── gradle/                # Wrapper, version catalog, JVM configuration
+│   ├── build.gradle.kts
+│   └── settings.gradle.kts
+├── README.md
+└── LICENSE
+```
+
+## Development
+
+From `AquaWatch/`, use the Gradle wrapper to run local tests and Android lint:
+
+```powershell
+.\gradlew.bat testDebugUnitTest lintDebug
+```
+
+With a phone or emulator connected, run the instrumented tests:
+
+```powershell
+.\gradlew.bat connectedDebugAndroidTest
+```
+
+On macOS or Linux, replace `.\gradlew.bat` with `sh gradlew`. The existing tests are the starter arithmetic and application-context checks; they do not cover monitoring workflows or external integrations.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Maeven Tapa.
